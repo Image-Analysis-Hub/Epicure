@@ -295,6 +295,15 @@ class Tracking(QWidget):
         features["TrackStart"+temp_unit] = start * temp_scale
         features["TrackEnd"+temp_unit] = end * temp_scale
         features["NbGaps"] = end - start + 1 - len(track)
+
+        ## Check if there is an event at the end of the track 
+        inspecting = self.epicure.inspecting
+        for event in ["division", "extrusion"]:
+            c_events = [ inspecting.get_event_infos(event_id)[1]
+            for event_id in inspecting.get_events_from_type(event)
+            ]
+            features["EndsWith"+event] = track_id in c_events
+
         if (end-start) == 0:
             ## only one frame
             features["TotalDisplacement"+disp_unit] = None

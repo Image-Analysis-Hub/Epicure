@@ -1097,7 +1097,7 @@ class EpiCure:
         self.tracking.update_centroid(label, frame)
 
     ########## Edit label
-    def get_label_indexes(self, label, start_frame=0):
+    def get_label_indexes(self, label, start_frame=0, iter=0):
         """Returns the indexes where label is present in segmentation, starting from start_frame"""
         indmodif = []
         if self.verbose > 2:
@@ -1108,7 +1108,8 @@ class EpiCure:
         if pos is None or len(pos) == 0:
             ut.show_warning("Something wrong in the track data. Resetting track data (can take time)")
             self.tracking.reset_tracks()
-            self.get_label_indexes(label, start_frame)
+            if iter < 5:
+                self.get_label_indexes(label, start_frame, iter=iter+1)
 
         indmodif = np.argwhere(self.seg[pos[:, 0]] == label)
         indmodif = ut.shiftFrames(indmodif, pos[:, 0])
