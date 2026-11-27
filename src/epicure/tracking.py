@@ -690,10 +690,11 @@ class Tracking(QWidget):
 
     def update_graph_frames( self, track_id, frames ):
         """ Update graph when one label was deleted at given frames """
-        fframe = np.min(frames)
-        lframe = np.max(frames)
-        self.update_graph( track_id, fframe )
-        self.update_graph( track_id, lframe )
+        if frames.shape[0] > 0:
+            fframe = np.min(frames)
+            lframe = np.max(frames)
+            self.update_graph( track_id, fframe )
+            self.update_graph( track_id, lframe )
 
     def update_graph(self, track_id, frame):
         """ Update graph if deleted label was linked at that frame, assume keys are unique """
