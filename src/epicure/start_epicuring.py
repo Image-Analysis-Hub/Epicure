@@ -186,6 +186,7 @@ def gui_files( raw_movie=None, raw_movie_path="", segmented=None ):
         get_files.segment_with_epyseg.visible = True
         get_files.allow_gaps.value = bool(Epic.epi_metadata["Allow gaps"])
         get_files.verbose_level.value = int(Epic.epi_metadata["Verbose"])
+        get_files.epithelial_cells.value = bool(Epic.epi_metadata["EpithelialCells"])
         if "MainChannel" in Epic.epi_metadata:
             get_files.junction_chanel.value = int(Epic.epi_metadata["MainChannel"])
         get_files.call_button.enabled = True
