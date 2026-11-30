@@ -1010,6 +1010,9 @@ class EpiCure:
             ### packed (contiguous cells), ensure that they are separated by one pixel only
             self.thin_boundaries()
         else:
+            if self.epi_metadata["Reloading"]:
+                ## if opening an already EpiCured movie, assume it's in correct format
+                return
             self.get_cells()
 
     def get_cells(self):
