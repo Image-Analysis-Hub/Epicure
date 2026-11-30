@@ -34,6 +34,7 @@ class Editing( QWidget ):
         self.grouplayer_name = "Groups"
         self.updated_labels = None   ## keep which labels are being edited
         self.seed_active = False ## if place seed option is on
+        self.tointerp = False
 
         layout = wid.vlayout()
         
@@ -1816,6 +1817,8 @@ class Editing( QWidget ):
             self.start_label = None
             self.interp_labela = None
             self.interp_labelb = None
+            self.tointerp = False
+            self.interp_framea = None
             ut.show_info("Tracks editing mode")
             self.old_mouse_drag, self.old_key_map = ut.clear_bindings(self.epicure.seglayer)
 
@@ -1886,10 +1889,30 @@ class Editing( QWidget ):
                         if self.label_tr is None:
                             ## first click: get the track label
                             self.label_tr = ut.getCellValue(self.epicure.seglayer, event) 
+                            self.interp_labela = self.label_tr 
+                            self.interp_framea = zpos
                         else:
                             old_label = ut.setCellValue(self.epicure.seglayer, self.epicure.seglayer, event, self.label_tr, layer_frame=zpos, label_frame=zpos)
-                            self.epicure.tracking.remove_one_frame( old_label, zpos, handle_gaps=self.epicure.forbid_gaps )
-                            self.epicure.add_label( [self.label_tr], zpos )
+                            if old_label > 0:
+                                ## there was a gap, should interpolate in between
+                                if self.tointerp:
+                                    labelb = self.label_tr
+                                    interp_frameb = zpos
+                                    if self.interp_framea < interp_frameb:
+                                        self.interpolate_labels(self.interp_labela, self.interp_framea, labelb, interp_frameb, do_last=False)
+                                    else:
+                                        self.interpolate_labels(labelb, interp_frameb, self.interp_labela, self.interp_framea, do_last=False )
+                                    self.tointerp = False
+                                    self.interp_labela = None
+                                self.epicure.tracking.remove_one_frame( old_label, zpos, handle_gaps=self.epicure.forbid_gaps )
+                                self.epicure.add_label( [self.label_tr], zpos )
+                                self.interp_labela = self.label_tr 
+                                self.interp_framea = zpos
+                            else:
+                                ## if there was nothing, indicates it should interpolate next time there is something
+                                if old_label == 0:
+                                    self.tointerp = True
+
                         ## advance to next frame, ready for a click
                         self.viewer.dims.set_point(0, zpos+1)
                         ## if reach the end, stops here for this track
@@ -2195,7 +2218,7 @@ class Editing( QWidget ):
         self.epicure.change_labels(indmodif, new_labels)
 
     ############# Test
-    def interpolate_labels( self, labela, framea, labelb, frameb ):
+    def interpolate_labels( self, labela, framea, labelb, frameb, do_last=True ):
         """ 
             Interpolate the label shape in between two labels 
             Based on signed distance transform, like Fiji ROIs interpolation
@@ -2224,6 +2247,7 @@ class Editing( QWidget ):
 
         inds = None
         new_labels = []
+        prev = np.argwhere( maska > 0 ).tolist() 
         for frame in range(framea+1, frameb):
             p = (frame-framea)/(frameb-framea)
             dist = (1-p) * dista + p * distb
@@ -2233,6 +2257,9 @@ class Editing( QWidget ):
             
             ## indexes and new values to change
             indmodif = np.argwhere( tochange > 0 ).tolist()
+            if len(indmodif) == 0:
+                indmodif = prev
+            prev = indmodif
             indmodif = ut.toFullMoviePos( indmodif, bbox, frame )
             if inds is None:
                 inds = indmodif
@@ -2248,8 +2275,9 @@ class Editing( QWidget ):
 
         ## Go, apply the changes
         self.epicure.change_labels( inds, new_labels )
-        ## change the second track to first track value
-        self.epicure.replace_label( labelb, labela, frameb )
+        if do_last:
+            ## change the second track to first track value
+            self.epicure.replace_label( labelb, labela, frameb )
         if self.epicure.verbose > 1:
             ut.show_duration( start_time, "Interpolation took " )
         if self.epicure.verbose > 0:

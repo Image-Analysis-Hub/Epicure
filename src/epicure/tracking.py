@@ -630,7 +630,11 @@ class Tracking(QWidget):
         """ Add one frame from track """
         for tid in track_ids:
             frame_table = ut.labels_table( np.uint8(self.epicure.seg[frame]==tid), properties=self.properties ) 
-            cur_cell = np.array( [tid, frame, int(frame_table["centroid-0"]), int(frame_table["centroid-1"])], dtype=np.uint32 )
+            centroid0 = frame_table["centroid-0"]
+            c0 = int(centroid0[0] if not np.isscalar(centroid0) else centroid0)
+            centroid1 = frame_table["centroid-1"]
+            c1 = int(centroid1[0] if not np.isscalar(centroid1) else centroid1)
+            cur_cell = np.array( [tid, frame, c0, c1], dtype=np.uint32 )
             cur_cell = np.expand_dims(cur_cell, axis=0)
             self.track_data = np.append(self.track_data, cur_cell, axis=0)
 

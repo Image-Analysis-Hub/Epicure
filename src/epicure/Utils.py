@@ -468,6 +468,9 @@ def setCellValue(layer, label_layer, event, newvalue, layer_frame=None, label_fr
         cdata[np.where(ldata==label)] = newvalue
         layer.refresh()
         return label
+    if label == 0:
+        return 0
+    return None
 
 def thin_seg_one_frame( segframe ):
     """ Boundaries of the frame one pixel thick """
