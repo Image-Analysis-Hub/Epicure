@@ -9,15 +9,13 @@ platforms = ["osx-arm64", "osx-64", "linux-64", "win-64"]
 [dependencies]
 python = "==3.10"
 numpy = "<2"
-pip = "*"
-setuptools = ">=65.0" 
-cmake = ">=4.3.0,<5"
-wheel = ">=0.46.3,<0.47"
+wheel = "*"
 llvmlite = "*"
+cmake = "*"
 
 [pypi-dependencies]
 napari-epyseg = "==0.0.14"
-appose = ">=0.10.1, <=0.11"
+appose = ">=0.12, <0.13"
 
 [target.osx-64.dependencies]
 python = "==3.10"
