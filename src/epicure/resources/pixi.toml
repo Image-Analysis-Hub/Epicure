@@ -31,9 +31,11 @@ tensorflow = "==2.10.1"
 tensorflow = "==2.10.1"
 
 [target.osx-64.pypi-dependencies]
+pyqt6 = "<6.12"
 tensorflow = "*"                 # latest CPU TF for Intel mac
 
 [target.osx-arm64.pypi-dependencies]
+pyqt6 = "<6.12"
 tensorflow-macos = ">=2.13,<=2.15"
 tensorflow-metal = ">=0.7,<=1.1"
 
